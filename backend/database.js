@@ -22,6 +22,13 @@ export function publicRecord(document) {
   return record;
 }
 
+export function snapshotTransaction(client, callback) {
+  return client.withSession(session => session.withTransaction(() => callback(session), {
+    readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, readPreference: 'primary',
+    maxCommitTimeMS: 10000, timeoutMS: 30000,
+  }));
+}
+
 // Stable database identity without credentials, usable by startup checks and diagnostics.
 export function storageTarget(uri, databaseName) {
   const parsed = new MongoClient(uri);
@@ -112,10 +119,10 @@ export async function openDatabase(uri, options = {}) {
       // Updating one shared version first prevents write skew (e.g. two concurrent payments
       // or a payment racing a project deletion). MongoDB retries transient conflicts.
       async transaction(callback, { readOnly = false } = {}) {
-        return client.withSession(session => session.withTransaction(async () => {
+        return snapshotTransaction(client, async session => {
           if (!readOnly) await mongo.collection('metadata').updateOne({ _id: 'workspace' }, { $inc: { version: 1 } }, { session });
           return callback(session);
-        }, { readConcern: { level: 'snapshot' }, writeConcern: { w: 'majority' }, readPreference: 'primary', maxCommitTimeMS: 10000, timeoutMS: 30000 }));
+        });
       },
     };
     if (!options.client) await migrateLegacyCompanies(db);

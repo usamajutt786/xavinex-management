@@ -11,6 +11,7 @@ import { configuration } from './config.js';
 import { mutate, report } from './service.js';
 import { ApiError, requireThat, text, id } from './validation.js';
 import { digest, emailSchema, verifyPassword, hashPassword, passwordSchema, createUser, registerUser, publicUser, sessionMiddleware, issueSession, roleRequired, assertSession, audit } from './auth.js';
+import { payrollRouter } from './payroll.js';
 
 const pagination = z.object({
   limit: z.coerce.number().int().min(1).max(1000).default(100),
@@ -58,7 +59,10 @@ export function createApp(db, options = {}) {
   app.use(express.json({ limit: '10mb' }));
   app.get('/api/health', async (req, res) => {
     await db.ping();
-    res.json({ status: 'ok', service: 'xavinex-api', database: 'mongodb', deployment: db.deployment, databaseName: db.target.databaseName, connectionId: db.target.connectionId });
+    res.json({
+      status: 'ok', service: 'xavinex-api', database: 'mongodb', deployment: db.deployment,
+      databaseName: db.target.databaseName, connectionId: db.target.connectionId, features: { payroll: true },
+    });
   });
   app.get('/api/auth/status', async (req, res) => {
     const firstUser = await db.collection('users').countDocuments({}) === 0;
@@ -109,6 +113,7 @@ export function createApp(db, options = {}) {
     res.clearCookie('xavinex_session', cookieOptions); res.json({ success: true });
   });
   const writer = roleRequired('admin', 'operator'), admin = roleRequired('admin');
+  app.use('/api/payroll', payrollRouter(db));
   app.get('/api/database/status', admin, async (req, res) => res.json(await storageStatus(req.dataDb)));
   app.get('/api/users', admin, async (req, res) => res.json((await db.collection('users').find({ companyId: req.user.companyId }).sort({ createdAt: 1 }).toArray()).map(publicUser)));
   app.post('/api/users', admin, async (req, res) => res.status(201).json(await createUser(db, req.body, { actorId: req.user.id, actorRequest: req })));

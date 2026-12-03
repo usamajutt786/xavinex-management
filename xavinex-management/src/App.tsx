@@ -20,6 +20,7 @@ import { ExpenseModal } from './components/expenses/ExpenseModal';
 import { PipelineView } from './components/pipeline/PipelineView';
 import { SettingsView } from './components/settings/SettingsView';
 import { EmptyState } from './components/common/EmptyState';
+import { isPayrollTab } from './components/payroll/model';
 import { FinancialAccount, Client, Project, AccountType } from './types';
 import {
   Globe,
@@ -36,10 +37,15 @@ import {
 const DashboardCharts = lazy(() => import('./components/dashboard/DashboardCharts').then(module => ({ default: module.DashboardCharts })));
 const AnalyticsView = lazy(() => import('./components/analytics/AnalyticsView').then(module => ({ default: module.AnalyticsView })));
 const ReportsView = lazy(() => import('./components/reports/ReportsView').then(module => ({ default: module.ReportsView })));
+const PayrollView = lazy(() => import('./components/payroll/PayrollView'));
 const ClientDetailModal = lazy(() => import('./components/clients/ClientDetailModal').then(module => ({ default: module.ClientDetailModal })));
 
 function AppContent() {
   const {
+    user,
+    workspaceReady,
+    workspaceError,
+    retryWorkspace,
     accounts,
     clients,
     projects,
@@ -163,6 +169,7 @@ function AppContent() {
         {/* Top Navbar */}
         <Navbar
           currentTab={currentTab}
+          workspaceReady={workspaceReady}
           onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
           onOpenPaymentModal={() => {
             setPaymentInitialClient(null);
@@ -183,8 +190,18 @@ function AppContent() {
         />
 
         {/* View Content */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+        <main className={`flex-1 w-full mx-auto space-y-6 ${currentTab === 'payroll_monthly'
+          ? 'max-w-[88rem] px-3.5 py-4 sm:px-5 sm:py-6 lg:px-6 lg:py-8'
+          : 'max-w-7xl p-4 sm:p-6 lg:p-8'}`}>
           <Suspense fallback={<div className="p-6 text-sm text-slate-500" role="status">Loading view…</div>}>
+          {isPayrollTab(currentTab) ? (
+            user.role === 'admin' && <PayrollView key={user.companyId} company={user.companyName} tab={currentTab} navigate={setCurrentTab} />
+          ) : !workspaceReady ? (
+            <div className="p-6 text-sm text-slate-600" role={workspaceError ? 'alert' : 'status'}>
+              {workspaceError || 'Loading your workspace…'}
+              {workspaceError && <button className="ml-4 underline" onClick={() => void retryWorkspace()}>Retry</button>}
+            </div>
+          ) : <>
           {/* TAB 1: DASHBOARD */}
           {currentTab === 'dashboard' && (
             <div className="space-y-6">
@@ -559,6 +576,7 @@ function AppContent() {
               />
             </div>
           )}
+          </>}
         </Suspense></main>
       </div>
 

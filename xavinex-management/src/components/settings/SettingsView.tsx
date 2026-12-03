@@ -256,7 +256,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </h3>
         </div>
         <p className="text-xs text-slate-500 mb-4 leading-relaxed">
-          All financial data is saved persistently. You can download a complete JSON database backup anytime or restore your records from a previous file.
+          Download or restore a JSON backup of CRM accounts, clients, projects, transactions, and settings. Payroll has separate records and monthly exports.
         </p>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -306,14 +306,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <h3 className="text-sm font-bold">Reset Database (Zero Records)</h3>
         </div>
         <p className="text-xs text-rose-700 mb-4 leading-relaxed">
-          This will erase all business records for everyone in this workspace. Download a backup first. User accounts and audit history are retained.
+          This will erase CRM business records for everyone in this workspace. Download a backup first.
         </p>
 
         <button
           onClick={async () => {
             if (
               window.confirm(
-                'Are you sure you want to erase all data? This will clear all records and return the database to zero.'
+                'Erase all CRM business records in this workspace?'
               )
             ) {
               await perform(onClearAllData);

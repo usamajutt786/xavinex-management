@@ -1,9 +1,11 @@
 import React from 'react';
 import { NavTab } from './Sidebar';
+import { payrollTabs } from '../payroll/model';
 import { Menu, Plus, CreditCard, ArrowRightLeft, Receipt, Briefcase, UserPlus } from 'lucide-react';
 
 interface NavbarProps {
   currentTab: NavTab;
+  workspaceReady: boolean;
   onOpenMobileSidebar: () => void;
   onOpenPaymentModal: () => void;
   onOpenTransferModal: () => void;
@@ -14,6 +16,7 @@ interface NavbarProps {
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
+  workspaceReady,
   onOpenMobileSidebar,
   onOpenPaymentModal,
   onOpenTransferModal,
@@ -48,12 +51,12 @@ export const Navbar: React.FC<NavbarProps> = ({
       case 'settings':
         return 'System Configuration & Currency';
       default:
-        return 'Xavinex Management';
+        return payrollTabs.find(item => item.id === tab)?.label ?? 'Xavinex Management';
     }
   };
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200/80 sticky top-0 z-30 px-4 sm:px-6 flex items-center justify-between">
+    <header className="h-16 bg-white border-b border-slate-200/80 sticky top-0 z-30 px-4 sm:px-6 flex items-center justify-between max-sm:h-auto max-sm:min-h-16 max-sm:flex-wrap max-sm:gap-2 max-sm:py-2">
       <div className="flex items-center gap-3">
         <button
           onClick={onOpenMobileSidebar}
@@ -73,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Quick Actions Bar */}
-      <div className="flex items-center gap-2">
+      {workspaceReady && <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
         <button
           onClick={onOpenPaymentModal}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-lg transition-colors cursor-pointer shadow-2xs"
@@ -106,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span className="hidden md:inline">Book Project</span>
           <span className="md:hidden">Project</span>
         </button>
-      </div>
+      </div>}
     </header>
   );
 };

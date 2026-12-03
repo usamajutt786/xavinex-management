@@ -1,5 +1,7 @@
 import React from 'react';
 import { useData } from '../../context/DataContext';
+import { isPayrollTab, payrollTabs } from '../payroll/model';
+import type { PayrollTab } from '../payroll/model';
 import {
   LayoutDashboard,
   Users,
@@ -10,11 +12,12 @@ import {
   Building2,
   ArrowRightLeft,
   Receipt,
+  Wallet,
   TrendingUp,
   FileText,
   Settings,
-  ShieldCheck,
   ChevronRight,
+  ChevronDown,
 } from 'lucide-react';
 
 export type NavTab =
@@ -29,7 +32,8 @@ export type NavTab =
   | 'expenses'
   | 'analytics'
   | 'reports'
-  | 'settings';
+  | 'settings'
+  | PayrollTab;
 
 interface SidebarProps {
   currentTab: NavTab;
@@ -45,6 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
 }) => {
   const { user } = useData();
+  const [payrollExpanded, setPayrollExpanded] = React.useState(false);
   const navItems: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'clients', label: 'Clients', icon: Users },
@@ -55,6 +60,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'bank_cash', label: 'Bank & Cash', icon: Building2 },
     { id: 'transfers', label: 'Fund Transfers', icon: ArrowRightLeft },
     { id: 'expenses', label: 'Expenses', icon: Receipt },
+    ...(user.role === 'admin' ? [{ id: 'payroll' as const, label: 'Payroll', icon: Wallet }] : []),
     { id: 'analytics', label: 'Analytics & Graphs', icon: TrendingUp },
     { id: 'reports', label: 'Reports', icon: FileText },
     { id: 'settings', label: 'Settings', icon: Settings },
@@ -94,29 +100,51 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Navigation list */}
-        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav aria-label="Main navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = currentTab === item.id;
+            const isPayroll = item.id === 'payroll';
+            const isActive = isPayroll ? isPayrollTab(currentTab) : currentTab === item.id;
             return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  onSelectTab(item.id);
-                  onCloseMobile();
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  isActive
-                    ? 'bg-blue-600 text-white shadow-sm font-bold'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
-                  <span>{item.label}</span>
-                </div>
-                {isActive && <ChevronRight className="w-3.5 h-3.5 text-blue-200" />}
-              </button>
+              <React.Fragment key={item.id}>
+                <button
+                  aria-expanded={isPayroll ? payrollExpanded : undefined}
+                  aria-controls={isPayroll ? 'payroll-navigation' : undefined}
+                  aria-current={!isPayroll && isActive ? 'page' : undefined}
+                  onClick={() => {
+                    if (isPayroll) {
+                      setPayrollExpanded(isActive ? !payrollExpanded : true);
+                      if (!isActive) onSelectTab('payroll');
+                      return;
+                    }
+                    onSelectTab(item.id);
+                    onCloseMobile();
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-blue-600 text-white shadow-sm font-bold'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                    <span>{item.label}</span>
+                  </div>
+                  {isPayroll
+                    ? <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${payrollExpanded ? 'rotate-180' : ''}`} />
+                    : isActive && <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 text-blue-200" />}
+                </button>
+                {isPayroll && <ul id="payroll-navigation" hidden={!payrollExpanded} className="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-2">
+                  {payrollTabs.map(tab => <li key={tab.id}>
+                    <button
+                      aria-current={currentTab === tab.id ? 'page' : undefined}
+                      className={`w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors ${currentTab === tab.id
+                        ? 'bg-slate-800 text-blue-200' : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100'}`}
+                      onClick={() => { onSelectTab(tab.id); onCloseMobile(); }}
+                    >{tab.label}</button>
+                  </li>)}
+                </ul>}
+              </React.Fragment>
             );
           })}
         </nav>

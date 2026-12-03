@@ -32,6 +32,146 @@ async function signIn(page) {
   await expect(page.getByRole('heading', { name: 'Executive Financial Dashboard' })).toBeVisible();
 }
 
+test('owners can complete monthly payroll and record outsourced payments', async ({ page }) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(15000);
+  await page.route('**/api/state', route => route.fulfill({ status: 503, json: { error: { message: 'CRM data is unavailable' } } }));
+  await signIn(page);
+  await expect(page.getByRole('alert')).toHaveText(/CRM data is unavailable/);
+  const nav = name => page.getByRole('button', { name, exact: true });
+  const dialog = page.getByRole('dialog');
+  const sidebar = page.getByRole('navigation', { name: 'Main navigation' });
+  const header = page.getByRole('banner');
+  await sidebar.evaluate(element => { element.dataset.testShell = 'sidebar'; });
+  await header.evaluate(element => { element.dataset.testShell = 'header'; });
+  await page.evaluate(() => window.history.replaceState(null, '', '?payroll=demo'));
+  const settingsRoute = '**/api/payroll/settings';
+  let settingsRequests = 0;
+  await page.route(settingsRoute, route => {
+    settingsRequests++;
+    return route.fulfill({ status: 503, json: { error: { message: 'Payroll settings unavailable' } } });
+  });
+  await page.route('**/api/payroll/dashboard?*', route => route.fulfill({
+    status: 503, json: { error: { message: 'Payroll report temporarily unavailable' } },
+  }), { times: 1 });
+  await nav('Payroll').click();
+  await expect(nav('Payroll')).toHaveAttribute('aria-expanded', 'true');
+  await expect(header.getByRole('heading', { name: 'Payroll Dashboard' })).toBeVisible();
+  await expect(sidebar).toHaveAttribute('data-test-shell', 'sidebar');
+  await expect(header).toHaveAttribute('data-test-shell', 'header');
+  await expect(sidebar.getByRole('button', { name: 'Clients', exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('Payroll report temporarily unavailable');
+  await page.getByRole('main').getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(page.getByRole('group', { name: 'Monthly HR expenditure', exact: true })).toBeVisible();
+  expect(settingsRequests).toBe(0);
+  await page.unroute(settingsRoute);
+  for (const name of ['Payroll Dashboard', 'Team Management', 'Monthly Salaries', 'Outsourced Payments', 'Payment History', 'Payroll Settings']) {
+    await expect(sidebar.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+  await expect(nav('Back to CRM')).toHaveCount(0);
+  await expect(nav('Open sample workspace')).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Currency', exact: true })).toHaveCount(0);
+
+  async function addMember(name, role, salary) {
+    await nav('Team Management').click();
+    await nav('Add team member').click();
+    await dialog.getByLabel('Employee name').fill(name);
+    await dialog.getByRole('combobox', { name: 'Role', exact: true }).selectOption(role);
+    if (salary !== undefined) await dialog.getByLabel('Basic monthly salary').fill(String(salary));
+    else await dialog.getByRole('combobox', { name: 'Employment type' }).selectOption('Outsourced');
+    await dialog.getByRole('button', { name: 'Save member' }).click();
+    await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible();
+  }
+  await addMember('Sana Payroll', 'Executive', 84000);
+  await addMember('Omar Design', 'Designer');
+  await nav('Monthly Salaries').click();
+  await page.getByRole('combobox', { name: 'Year', exact: true }).selectOption('2026');
+  await expect(page.getByRole('button', { pressed: false }).filter({ hasText: 'Not Generated' })).toHaveCount(11);
+  await page.getByRole('button', { name: /^December/ }).click();
+  await nav('Generate payroll').click();
+  await dialog.getByLabel('What are the expected working hours for this month?').fill('168');
+  await dialog.getByRole('button', { name: 'Generate payroll', exact: true }).click();
+  const employee = page.getByRole('row').filter({ hasText: 'Sana Payroll' });
+  await expect(employee).toContainText('Pending');
+  await expect(page.getByRole('row').filter({ hasText: 'Omar Design' })).toHaveCount(0);
+  await employee.getByRole('button', { name: 'Calculate salary' }).click();
+  await dialog.getByLabel('Actual working hours').fill('198');
+  await dialog.getByLabel('Performance bonus').fill('500');
+  await dialog.getByLabel('Loan deduction').fill('250');
+  await expect(dialog.getByRole('status')).toHaveText('Final payable salary PKR 103,000.00');
+  await dialog.getByRole('button', { name: 'Save & Confirm Salary' }).click();
+  await employee.getByRole('button', { name: 'Record payment' }).click();
+  await dialog.getByLabel('Payment date').fill('2026-12-15');
+  await dialog.getByRole('button', { name: 'Confirm payment' }).click();
+  await expect(employee.getByText('Paid', { exact: true })).toBeVisible();
+
+  await addMember('New Payroll Member', 'QA & Tester', 80000);
+  await nav('Monthly Salaries').click();
+  await nav('Sync employees').click();
+  await expect(page.getByRole('status').filter({ hasText: '1 employee added to payroll.' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'New Payroll Member' })).toContainText('Pending');
+  const workbookDownload = page.waitForEvent('download');
+  await nav('Export Excel').click();
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(await (await workbookDownload).path());
+  expect(workbook.getWorksheet('Monthly Payroll').getRow(3).values).toEqual(expect.arrayContaining(['PKR', 'Sana Payroll']));
+  const pdfDownload = page.waitForEvent('download');
+  await employee.getByRole('button', { name: 'View details' }).click();
+  await expect(dialog.getByText('2026-12-15')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Salary slip PDF' }).click();
+  expect((await readFile(await (await pdfDownload).path())).subarray(0, 5).toString()).toBe('%PDF-');
+  await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
+
+  await nav('Outsourced Payments').click();
+  await nav('Add payment').click();
+  await dialog.getByRole('combobox', { name: 'Outsourced team member' }).selectOption({ label: 'Omar Design (EMP-00002)' });
+  await dialog.getByLabel('Project name').fill('Design system');
+  await dialog.getByLabel('Payment amount').fill('50000');
+  await dialog.getByRole('button', { name: 'Save payment' }).click();
+  const project = page.getByRole('row').filter({ hasText: 'Design system' });
+  await expect(project).toContainText('Unpaid');
+  await project.getByRole('button', { name: 'Record payment' }).click();
+  await dialog.getByLabel('Payment date').fill('2026-12-22');
+  await dialog.getByRole('button', { name: 'Confirm payment' }).click();
+  await expect(project).toContainText('2026-12-22');
+  await nav('Payroll Dashboard').click();
+  await expect(page.locator('article').filter({ hasText: 'Total HR expenditure' })).toContainText('PKR 153,000.00');
+  await nav('Payment History').click();
+  await expect(page.getByRole('cell', { name: /Sana Payroll/ })).toBeVisible();
+  await nav('Payroll Settings').click();
+  await expect(page.getByLabel('Default overtime multiplier')).toHaveValue('1.25');
+  await expect(page.getByRole('combobox', { name: /Theme|Currency/i })).toHaveCount(0);
+
+  await page.unroute('**/api/state');
+  await page.reload();
+  await nav('Payroll').click();
+  const sharedSidebar = await sidebar.elementHandle();
+  const sharedHeader = await header.elementHandle();
+  for (const [name, title] of [
+    ['Dashboard', 'Executive Financial Dashboard'], ['Clients', 'Client Portfolio & Fiverr Associations'],
+    ['Projects', 'Project Bookings & Outstanding Receivables'], ['Business Pipeline', 'Business Pipeline & Backlog'],
+    ['Fiverr Accounts', 'Fiverr Accounts Management'], ['Payoneer Accounts', 'Payoneer Accounts Management'],
+    ['Bank & Cash', 'Bank & Business Petty Cash'], ['Fund Transfers', 'Fund Transfers & Platform Deductions'],
+    ['Expenses', 'Operational Expenses Management'], ['Analytics & Graphs', 'Interactive Analytics & Line Graphs'],
+    ['Reports', 'Financial Reports & Auditing'], ['Settings', 'System Configuration & Currency'],
+  ]) {
+    await sidebar.getByRole('button', { name, exact: true }).click();
+    await expect(header.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await nav('Payroll').click();
+    await expect(header.getByRole('heading', { name: 'Payroll Dashboard' })).toBeVisible();
+  }
+  expect(await sharedSidebar.evaluate(element => element.isConnected)).toBe(true);
+  expect(await sharedHeader.evaluate(element => element.isConnected)).toBe(true);
+  await page.getByRole('combobox', { name: 'Year', exact: true }).selectOption('2026');
+  await page.getByRole('combobox', { name: 'Month', exact: true }).selectOption('December');
+  await expect(page.locator('article').filter({ hasText: 'Total HR expenditure' })).toContainText('PKR 153,000.00');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await nav('Open Navigation').click();
+  await nav('Monthly Salaries').click();
+  await expect(page.getByRole('region', { name: 'Payroll data table' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test('dashboard locks full project budgets by confirmation month independently of later payments', async ({ page }) => {
   await signIn(page);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -140,7 +280,7 @@ test('real browser login, account creation, client/project booking, payments, re
   await verifyMongoDocuments(finalState);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Executive Financial Dashboard' })).toBeVisible();
-  await expect(page.getByText('Total Current Balance', { exact: true }).locator('..').locator('..').locator('..')).toContainText('$970.00');
+  await expect(page.getByText(/^net worth$/i).locator('xpath=../../..')).toContainText('$970.00');
   await verifyMongoDocuments(await (await page.request.get('/api/state')).json());
   for (const name of ['Clients', 'Projects', 'Business Pipeline', 'Fiverr Accounts', 'Payoneer Accounts', 'Bank & Cash', 'Fund Transfers', 'Expenses', 'Analytics & Graphs', 'Reports', 'Settings']) {
     await page.getByRole('button', { name, exact: true }).click();
@@ -169,7 +309,13 @@ test('Settings rates and categories persist; invalid files are rejected; backup 
   await signIn(page);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const storagePanel = page.getByRole('region', { name: 'MongoDB storage' });
-  await expect(storagePanel.getByLabel('MongoDB Compass connection', { exact: true })).toHaveValue(/^mongodb:\/\/127\.0\.0\.1:27018\/xavinex_e2e_/);
+  const compass = storagePanel.getByRole('textbox', { name: 'MongoDB Compass connection' });
+  if (testUri.startsWith('mongodb+srv:')) {
+    await expect(storagePanel.getByText(/MongoDB.*Atlas/i)).toBeVisible();
+    await expect(compass).toHaveCount(0);
+  } else {
+    await expect(compass).toHaveValue(/^mongodb:\/\/127\.0\.0\.1:27018\/xavinex_e2e_/);
+  }
   await expect(storagePanel.getByLabel('Stored record counts')).toBeVisible();
   const rates = page.locator('main input[type="number"]');
   await rates.nth(0).fill('280');

@@ -1,0 +1,96 @@
+.payroll-surface {
+  --payroll-orange: #ff6600;
+  --payroll-orange-light: #ff9933;
+  --payroll-green: #22c55e;
+  --payroll-grid: #e2e8f0;
+  --payroll-muted: #546477;
+  --payroll-surface: #fff;
+  --payroll-text: #102a3a;
+}
+.payroll-month-card [data-payroll-status] {
+  padding: 0.125rem 0.5rem;
+  font-size: 0.625rem;
+  line-height: 0.875rem;
+}
+.payroll-month-toolbar button {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+@media (pointer: coarse) {
+  .payroll-month-toolbar button { min-height: 2.5rem; }
+}
+
+/* Adapt the salary table to the space beside the sidebar. */
+.payroll-salary-table { container: salary-table / inline-size; }
+.payroll-stacked-table th,
+.payroll-stacked-table td { padding-inline: 0.75rem; }
+.payroll-stacked-table th:last-child { text-align: right; }
+.payroll-stacked-table tbody td { padding-block: 0.875rem; }
+.payroll-stacked-table tbody tr { background-color: white; }
+.payroll-stacked-table tbody tr:hover,
+.payroll-stacked-table tbody tr:focus-within { background-color: #f8fafc; }
+.payroll-stacked-table [data-payroll-status] {
+  height: 1.5rem;
+  padding-block: 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.payroll-stacked-table [data-payroll-status="Pending"] {
+  background: #fffbeb;
+  color: #92400e;
+}
+.payroll-salary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .payroll-stacked-table tbody tr { transition: background-color 150ms ease; }
+}
+
+@container salary-table (width < 54rem) {
+  .payroll-stacked-table,
+  .payroll-stacked-table tbody { display: block; }
+  .payroll-stacked-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .payroll-stacked-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem 0.875rem;
+    padding: 0.875rem;
+  }
+  .payroll-stacked-table tbody tr + tr { border-top: 1px solid var(--payroll-grid); }
+  .payroll-stacked-table tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .payroll-stacked-table tbody td:first-child,
+  .payroll-stacked-table tbody td:nth-child(2),
+  .payroll-stacked-table tbody td:last-child { grid-column: 1 / -1; }
+  .payroll-stacked-table tbody td:not(:first-child):not(:last-child)::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--payroll-muted);
+    font-size: 0.6875rem;
+    margin-bottom: 0.1875rem;
+  }
+  .payroll-salary-actions { justify-content: flex-start; padding-top: 0.125rem; }
+}
+
+@container salary-table (36rem <= width < 54rem) {
+  .payroll-stacked-table tbody tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .payroll-stacked-table tbody td:first-child,
+  .payroll-stacked-table tbody td:nth-child(2) { grid-column: span 2; }
+}

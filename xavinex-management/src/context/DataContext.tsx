@@ -7,6 +7,9 @@ import { Login } from '../components/Login';
 import { AccessSettings } from '../components/settings/AccessSettings';
 interface DataContextType {
   user: User;
+  workspaceReady: boolean;
+  workspaceError: string;
+  retryWorkspace: () => Promise<void>;
   // Entities
   accounts: FinancialAccount[];
   clients: Client[];
@@ -264,11 +267,13 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   if (checking) return <div className="p-10">Connecting to Xavinex…</div>;
   if (!user) return <Login onLogin={nextUser => { setState(emptyState); setLoaded(false); setAccess(false); setError(''); setUser(nextUser); }} />;
-  if (!loaded) return <div className="p-10" role="alert">{error || 'Loading your workspace…'}{error && <button className="ml-4 underline" onClick={() => void refresh()}>Retry</button>}</div>;
   return (
     <DataContext.Provider
       value={{
         user,
+        workspaceReady: loaded,
+        workspaceError: error,
+        retryWorkspace: refresh,
         accounts,
         clients,
         projects,
@@ -305,7 +310,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         <button onClick={() => setAccess(!access)}>Account & access</button>
         <button onClick={async () => { try { await api('/auth/logout', 'POST'); setUser(null); setState(emptyState); setLoaded(false); } catch (e) { setError((e as Error).message); } }}>Sign out</button>
       </div>
-      {error && <div role="alert" className="bg-red-50 text-red-800 p-3 flex gap-4">{error}<button onClick={() => setError('')}>Dismiss</button></div>}
+      {loaded && error && <div role="alert" className="bg-red-50 text-red-800 p-3 flex gap-4">{error}<button onClick={() => setError('')}>Dismiss</button></div>}
       {busy > 0 && <div className="fixed inset-0 z-[100] bg-slate-900/20 flex items-center justify-center" role="status"><span className="bg-white rounded-lg p-5 shadow">Saving…</span></div>}
       {access && <AccessSettings user={user} onPasswordChanged={() => { setUser(null); setLoaded(false); }} />}
       <React.Fragment key={user.companyId}>{children}</React.Fragment>

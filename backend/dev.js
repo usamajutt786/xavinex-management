@@ -65,7 +65,10 @@ try {
     console.log(`Reusing running Xavinex API on port ${config.port}.`);
   } else {
     await startBackend();
-    const watched = new Set(['.env', 'server.js', 'app.js', 'auth.js', 'database.js', 'mongo-connection.js', 'dates.js', 'service.js', 'validation.js', 'config.js']);
+    const watched = new Set([
+      '.env', 'server.js', 'app.js', 'auth.js', 'database.js', 'mongo-connection.js', 'dates.js', 'service.js',
+      'validation.js', 'config.js', 'payroll.js', 'payroll-calculation.js', 'payroll-storage.js',
+    ]);
     let restarting = false;
     let restartRequested = false;
     fileWatcher = watch(import.meta.dirname, (_event, filename) => {
