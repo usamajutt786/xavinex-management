@@ -8,7 +8,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
       <div role="alert" className="bg-white rounded-xl border p-8 max-w-md space-y-4">
         <h1 className="font-bold text-xl text-slate-900">This view could not load</h1>
         <p className="text-sm text-slate-600">Reload the application to try again. Records already saved to the server are retained.</p>
-        <button className="bg-blue-600 text-white px-4 py-2 rounded-lg" onClick={() => window.location.reload()}>Reload application</button>
+        <button className="action-primary px-4 py-2 rounded-lg" onClick={() => window.location.reload()}>Reload application</button>
       </div>
     </main>;
     return this.props.children;

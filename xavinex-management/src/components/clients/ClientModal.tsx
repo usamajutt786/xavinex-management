@@ -312,7 +312,7 @@ export const ClientModal: React.FC<ClientModalProps> = ({
           <button
             type="submit"
             disabled={fiverrAccounts.length === 0}
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-xs cursor-pointer"
+            className="px-4 py-2 text-xs font-semibold action-primary disabled:opacity-50 rounded-lg shadow-xs cursor-pointer"
           >
             {isEditing ? 'Save Client' : 'Create Client'}
           </button>

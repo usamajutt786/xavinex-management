@@ -1,4 +1,4 @@
-import React, { useState, lazy, Suspense, useMemo } from 'react';
+import React, { useState, lazy, Suspense, useMemo, useLayoutEffect, useRef } from 'react';
 import { businessDate } from './utils/formatters';
 import { DataProvider, useData } from './context/DataContext';
 import { Sidebar, NavTab } from './components/layout/Sidebar';
@@ -19,6 +19,7 @@ import { ExpenseList } from './components/expenses/ExpenseList';
 import { ExpenseModal } from './components/expenses/ExpenseModal';
 import { PipelineView } from './components/pipeline/PipelineView';
 import { SettingsView } from './components/settings/SettingsView';
+import { AccessSettings } from './components/settings/AccessSettings';
 import { EmptyState } from './components/common/EmptyState';
 import { isPayrollTab } from './components/payroll/model';
 import { FinancialAccount, Client, Project, AccountType } from './types';
@@ -46,6 +47,9 @@ function AppContent() {
     workspaceReady,
     workspaceError,
     retryWorkspace,
+    dismissWorkspaceError,
+    signOut,
+    clearSession,
     accounts,
     clients,
     projects,
@@ -80,6 +84,13 @@ function AppContent() {
   // Navigation
   const [currentTab, setCurrentTab] = useState<NavTab>('dashboard');
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [isAccessOpen, setIsAccessOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const sidebarTrigger = useRef<HTMLButtonElement>(null);
+
+  useLayoutEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [currentTab]);
 
   // Modals state
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
@@ -155,22 +166,39 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-900 flex font-sans antialiased">
+    <div className="flex h-dvh flex-col overflow-hidden bg-slate-100/70 text-slate-900 font-sans antialiased">
+      <div className="relative z-30 flex shrink-0 items-center justify-end gap-4 bg-slate-900 px-4 py-2 text-xs text-white lg:pl-68">
+        <span className="min-w-0 wrap-anywhere">{user.companyName} · {user.name} · {user.role}</span>
+        <button aria-expanded={isAccessOpen} onClick={() => {
+          if (!isAccessOpen) mainRef.current?.scrollTo({ top: 0 });
+          setIsAccessOpen(!isAccessOpen);
+        }}>Account & access</button>
+        <button onClick={() => void signOut()}>Sign out</button>
+      </div>
+
       {/* Sidebar Navigation */}
       <Sidebar
         currentTab={currentTab}
         onSelectTab={setCurrentTab}
         isOpenMobile={isMobileSidebarOpen}
-        onCloseMobile={() => setIsMobileSidebarOpen(false)}
+        onCloseMobile={() => {
+          if (!isMobileSidebarOpen) return;
+          setIsMobileSidebarOpen(false);
+          sidebarTrigger.current?.focus({ preventScroll: true });
+        }}
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:pl-64">
         {/* Top Navbar */}
         <Navbar
           currentTab={currentTab}
           workspaceReady={workspaceReady}
-          onOpenMobileSidebar={() => setIsMobileSidebarOpen(true)}
+          isMobileSidebarOpen={isMobileSidebarOpen}
+          onOpenMobileSidebar={event => {
+            sidebarTrigger.current = event.currentTarget;
+            setIsMobileSidebarOpen(true);
+          }}
           onOpenPaymentModal={() => {
             setPaymentInitialClient(null);
             setPaymentInitialProject(null);
@@ -190,7 +218,14 @@ function AppContent() {
         />
 
         {/* View Content */}
-        <main className={`flex-1 w-full mx-auto space-y-6 ${currentTab === 'payroll_monthly'
+        <main ref={mainRef} className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
+          {workspaceReady && workspaceError && (
+            <div role="alert" className="flex gap-4 bg-red-50 p-3 text-red-800">
+              {workspaceError}<button onClick={dismissWorkspaceError}>Dismiss</button>
+            </div>
+          )}
+          {isAccessOpen && <AccessSettings user={user} onPasswordChanged={clearSession} />}
+          <div className={`w-full mx-auto space-y-6 ${currentTab === 'payroll_monthly'
           ? 'max-w-[88rem] px-3.5 py-4 sm:px-5 sm:py-6 lg:px-6 lg:py-8'
           : 'max-w-7xl p-4 sm:p-6 lg:p-8'}`}>
           <Suspense fallback={<div className="p-6 text-sm text-slate-500" role="status">Loading view…</div>}>
@@ -333,7 +368,7 @@ function AppContent() {
                 </div>
                 <button
                   onClick={() => openNewAccount('fiverr')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold action-primary rounded-lg shadow-xs cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Add Fiverr Account
                 </button>
@@ -394,7 +429,7 @@ function AppContent() {
                 </div>
                 <button
                   onClick={() => openNewAccount('payoneer')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold action-primary rounded-lg shadow-xs cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Add Payoneer Account
                 </button>
@@ -462,7 +497,7 @@ function AppContent() {
                   </button>
                   <button
                     onClick={() => openNewAccount('petty_cash')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold action-primary rounded-lg shadow-xs cursor-pointer"
                   >
                     <Plus className="w-4 h-4" /> Add Petty Cash
                   </button>
@@ -577,7 +612,8 @@ function AppContent() {
             </div>
           )}
           </>}
-        </Suspense></main>
+          </Suspense></div>
+        </main>
       </div>
 
       {/* ALL MODALS */}

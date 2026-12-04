@@ -1,1 +1,274 @@
 @import "tailwindcss";
+
+:root {
+  --brand-blue: #00aeef;
+  --brand-blue-dark: #008bbf;
+  --brand-blue-light: #66ccff;
+  --brand-blue-secondary: #66d0ff;
+  --brand-orange: #ff6600;
+  --brand-orange-dark: #cc5100;
+  --brand-orange-light: #ff9933;
+  --brand-orange-secondary: #ff9966;
+  --black: #000000;
+  --white: #ffffff;
+  --canvas: #f5f5f5;
+  --ink: #333333;
+  --line: #e0e0e0;
+  --success: #22c55e;
+  --error: #ef4444;
+  --navy: #102a3a;
+  --navy-deep: #0b1f2b;
+  --navy-active: #10445c;
+
+  --muted: color-mix(in srgb, var(--ink) 76%, var(--white));
+  --control-line: color-mix(in srgb, var(--ink) 55%, var(--white));
+  --blue-tint: color-mix(in srgb, var(--brand-blue) 6%, var(--white));
+  --blue-soft: color-mix(in srgb, var(--brand-blue-light) 26%, var(--white));
+  --blue-line: color-mix(in srgb, var(--brand-blue-secondary) 52%, var(--white));
+  --blue-ink: color-mix(in srgb, var(--brand-blue-dark) 64%, var(--navy-deep));
+  --orange-tint: color-mix(in srgb, var(--brand-orange-secondary) 13%, var(--white));
+  --orange-soft: color-mix(in srgb, var(--brand-orange-secondary) 26%, var(--white));
+  --orange-line: color-mix(in srgb, var(--brand-orange-secondary) 56%, var(--white));
+  --orange-ink: color-mix(in srgb, var(--brand-orange-dark) 65%, var(--black));
+  --orange-deep: color-mix(in srgb, var(--orange-ink) 42%, var(--black));
+  --success-tint: color-mix(in srgb, var(--success) 9%, var(--white));
+  --success-soft: color-mix(in srgb, var(--success) 17%, var(--white));
+  --success-line: color-mix(in srgb, var(--success) 34%, var(--white));
+  --success-ink: color-mix(in srgb, var(--success) 48%, var(--black));
+  --success-stroke: color-mix(in srgb, var(--success) 76%, var(--black));
+  --error-tint: color-mix(in srgb, var(--error) 7%, var(--white));
+  --error-soft: color-mix(in srgb, var(--error) 14%, var(--white));
+  --error-line: color-mix(in srgb, var(--error) 35%, var(--white));
+  --error-ink: color-mix(in srgb, var(--error) 68%, var(--black));
+  --error-stroke: color-mix(in srgb, var(--error) 90%, var(--black));
+  --nav-muted: color-mix(in srgb, var(--white) 74%, var(--navy));
+  --nav-line: color-mix(in srgb, var(--brand-blue-light) 20%, var(--navy));
+  --nav-hover: color-mix(in srgb, var(--navy-active) 62%, var(--navy));
+  --focus: var(--blue-ink);
+  --popup-radius: 0.75rem;
+  --popup-shadow: 0 6px 20px rgb(16 42 58 / 0.12), 0 2px 6px rgb(16 42 58 / 0.06);
+}
+
+/* Map the existing utilities to the brand and semantic colors. */
+@theme inline {
+  --color-black: var(--black);
+  --color-white: var(--white);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-orange: var(--brand-orange);
+  --color-brand-orange-light: var(--brand-orange-light);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-nav-active: var(--navy-active);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-line: var(--nav-line);
+  --color-nav-muted: var(--nav-muted);
+
+  --color-slate-50: color-mix(in srgb, var(--canvas) 52%, var(--white));
+  --color-slate-100: var(--canvas);
+  --color-slate-200: var(--line);
+  --color-slate-300: color-mix(in srgb, var(--line) 72%, var(--ink));
+  --color-slate-400: var(--muted);
+  --color-slate-500: var(--muted);
+  --color-slate-600: color-mix(in srgb, var(--ink) 88%, var(--white));
+  --color-slate-700: var(--ink);
+  --color-slate-800: var(--navy-active);
+  --color-slate-900: var(--navy);
+  --color-slate-950: var(--navy-deep);
+
+  --color-blue-50: var(--blue-tint);
+  --color-blue-100: var(--blue-soft);
+  --color-blue-200: var(--blue-line);
+  --color-blue-300: var(--brand-blue-secondary);
+  --color-blue-400: var(--brand-blue-light);
+  --color-blue-500: var(--brand-blue-dark);
+  --color-blue-600: var(--blue-ink);
+  --color-blue-700: var(--blue-ink);
+  --color-blue-800: var(--navy-active);
+  --color-blue-900: var(--navy);
+  --color-blue-950: var(--navy-deep);
+  --color-sky-50: var(--blue-tint);
+  --color-sky-100: var(--blue-soft);
+  --color-sky-200: var(--blue-line);
+  --color-sky-300: var(--brand-blue-light);
+  --color-sky-400: var(--brand-blue);
+  --color-sky-500: var(--brand-blue-dark);
+  --color-sky-600: var(--blue-ink);
+  --color-sky-800: var(--navy-active);
+  --color-sky-900: var(--navy);
+  --color-sky-950: var(--navy-deep);
+
+  --color-orange-50: var(--orange-tint);
+  --color-orange-100: var(--orange-soft);
+  --color-orange-200: var(--orange-line);
+  --color-orange-400: var(--brand-orange-secondary);
+  --color-orange-800: var(--orange-ink);
+  --color-orange-950: var(--orange-deep);
+  --color-amber-50: var(--orange-tint);
+  --color-amber-100: var(--orange-soft);
+  --color-amber-200: var(--orange-line);
+  --color-amber-400: var(--brand-orange-light);
+  --color-amber-500: var(--brand-orange);
+  --color-amber-600: var(--orange-ink);
+  --color-amber-700: var(--orange-ink);
+  --color-amber-800: var(--orange-ink);
+  --color-amber-900: var(--orange-deep);
+
+  --color-emerald-50: var(--success-tint);
+  --color-emerald-100: var(--success-soft);
+  --color-emerald-200: var(--success-line);
+  --color-emerald-400: var(--success);
+  --color-emerald-500: var(--success);
+  --color-emerald-600: var(--success-ink);
+  --color-emerald-700: var(--success-ink);
+  --color-emerald-800: color-mix(in srgb, var(--success-ink) 82%, var(--navy-deep));
+  --color-emerald-900: color-mix(in srgb, var(--success-ink) 64%, var(--navy-deep));
+  --color-red-50: var(--error-tint);
+  --color-red-200: var(--error-line);
+  --color-red-700: var(--error-ink);
+  --color-red-800: color-mix(in srgb, var(--error-ink) 84%, var(--black));
+  --color-rose-50: var(--error-tint);
+  --color-rose-100: var(--error-soft);
+  --color-rose-200: var(--error-line);
+  --color-rose-300: var(--error);
+  --color-rose-600: var(--error-ink);
+  --color-rose-700: var(--error-ink);
+  --color-rose-800: color-mix(in srgb, var(--error-ink) 84%, var(--black));
+  --color-rose-900: color-mix(in srgb, var(--error-ink) 68%, var(--black));
+
+  /* Secondary blue tones keep existing categories distinct from primary blue. */
+  --color-purple-50: color-mix(in srgb, var(--navy-active) 9%, var(--white));
+  --color-purple-100: color-mix(in srgb, var(--navy-active) 16%, var(--white));
+  --color-purple-200: color-mix(in srgb, var(--navy-active) 28%, var(--white));
+  --color-purple-400: color-mix(in srgb, var(--brand-blue-secondary) 55%, var(--white));
+  --color-purple-600: var(--navy-active);
+  --color-purple-700: var(--navy);
+  --color-purple-800: var(--navy-deep);
+  --color-violet-100: color-mix(in srgb, var(--navy-active) 16%, var(--white));
+  --color-violet-800: var(--navy-active);
+  --color-teal-100: var(--success-soft);
+  --color-teal-800: var(--success-ink);
+
+  --shadow-2xs: 0 1px 2px rgb(16 42 58 / 0.05);
+  --shadow-xs: 0 1px 3px rgb(16 42 58 / 0.07);
+  --shadow-sm: 0 2px 6px rgb(16 42 58 / 0.08), 0 1px 2px rgb(16 42 58 / 0.04);
+  --shadow-md: 0 4px 12px rgb(16 42 58 / 0.09), 0 1px 3px rgb(16 42 58 / 0.05);
+  --shadow-lg: var(--popup-shadow);
+  --shadow-xl: var(--popup-shadow);
+  --shadow-2xl: var(--popup-shadow);
+}
+
+@utility action-primary {
+  background-color: var(--brand-blue);
+  color: var(--black);
+
+  @variant hover {
+    &:enabled {
+      background-color: color-mix(in srgb, var(--brand-blue) 62%, var(--brand-blue-dark));
+    }
+  }
+
+  @variant active {
+    &:enabled {
+      background-color: var(--brand-blue-dark);
+    }
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+  }
+
+  :where(input, select, textarea) {
+    border-color: var(--control-line);
+    accent-color: var(--brand-blue-dark);
+  }
+
+  :where(select) {
+    color-scheme: light;
+  }
+
+  :where(select option) {
+    background-color: var(--white);
+    color: var(--ink);
+  }
+
+  :where(input, textarea)::placeholder {
+    color: var(--muted);
+  }
+
+  :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .workspace-sidebar {
+    --focus: var(--brand-blue-secondary);
+  }
+
+  .workspace-sidebar-scroll {
+    scrollbar-width: none;
+  }
+
+  .workspace-sidebar-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Preserve the existing logo treatment independently of the app palette. */
+  .workspace-logo {
+    background-color: oklch(54.6% 0.245 262.881);
+    --tw-ring-color: oklch(62.3% 0.214 259.815 / 0.3);
+    --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  }
+}
+
+:where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+:where(input, select, textarea).border-slate-300 {
+  border-color: var(--control-line);
+}
+
+:where(input, select, textarea).border-slate-300:focus {
+  border-color: var(--focus);
+}
+
+thead, thead th {
+  background-color: var(--blue-tint);
+}
+
+/* Recharts sets these colors inline. Keep series swatches colorful and their labels readable. */
+.recharts-legend-item-text,
+.recharts-tooltip-item {
+  color: var(--ink) !important;
+}
+
+.recharts-default-tooltip {
+  background-color: var(--white) !important;
+  border-color: var(--line) !important;
+  border-radius: var(--popup-radius) !important;
+  box-shadow: var(--popup-shadow);
+  color: var(--ink);
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: var(--muted);
+}
+
+.recharts-cartesian-axis-line,
+.recharts-cartesian-axis-tick-line {
+  stroke: var(--control-line);
+}
+
+.recharts-tooltip-cursor {
+  stroke: var(--line);
+}
+
+rect.recharts-tooltip-cursor {
+  fill: var(--blue-tint);
+}

@@ -48,7 +48,7 @@ export const Modal: React.FC<ModalProps> = ({
   }[maxWidth];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto bg-navy-deep/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-150">
       <div
         className="fixed inset-0"
         onClick={onClose}
@@ -65,10 +65,10 @@ export const Modal: React.FC<ModalProps> = ({
           const target = event.shiftKey ? focusable[focusable.length - 1] : focusable[0];
           if ((event.shiftKey && document.activeElement === focusable[0]) || (!event.shiftKey && document.activeElement === focusable[focusable.length - 1])) { event.preventDefault(); target?.focus(); }
         }}
-        className={`relative w-full ${maxWidthClass} bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transform transition-all my-8 max-h-[92vh] flex flex-col`}
+        className={`relative w-full ${maxWidthClass} bg-white rounded-[var(--popup-radius)] shadow-xl border border-slate-200 overflow-hidden transform transition-all my-8 max-h-[92vh] flex flex-col`}
       >
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-200 bg-blue-50">
           <div>
             <h3 id={titleId} className="text-base font-semibold text-slate-900">{title}</h3>
             {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}

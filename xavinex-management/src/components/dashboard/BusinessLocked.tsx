@@ -1,3 +1,4 @@
+import { chartColors } from '../../utils/chartColors';
 import { useMemo } from 'react';
 import { Briefcase } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -28,11 +29,11 @@ export function BusinessLocked() {
       <div className="h-64 w-full" role="img" aria-label="Monthly confirmed project value in USD">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 10, right: 15, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-            <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} minTickGap={20} />
-            <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={value => `$${value}`} />
+            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+            <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} minTickGap={20} />
+            <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={value => `$${value}`} />
             <Tooltip formatter={(value: any) => [formatCurrency(Number(value), 'USD'), 'Business Locked']} />
-            <Bar dataKey="lockedUSD" name="Business Locked" fill="#2563EB" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="lockedUSD" name="Business Locked" fill={chartColors.blue} radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

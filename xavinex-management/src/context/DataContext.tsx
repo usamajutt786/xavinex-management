@@ -1,15 +1,17 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef, useCallback, ReactNode } from 'react';
 import { FinancialAccount, Client, Project, ClientPayment, FundTransfer, AccountTransaction, BalanceAdjustment, Expense, AppSettings, PaymentRoute, Currency } from '../types';
 import { convertToUSD } from '../utils/formatters';
 import { useBusinessMonth } from '../utils/useBusinessMonth';
 import { api, User } from '../api';
 import { Login } from '../components/Login';
-import { AccessSettings } from '../components/settings/AccessSettings';
 interface DataContextType {
   user: User;
   workspaceReady: boolean;
   workspaceError: string;
   retryWorkspace: () => Promise<void>;
+  dismissWorkspaceError: () => void;
+  signOut: () => Promise<void>;
+  clearSession: () => void;
   // Entities
   accounts: FinancialAccount[];
   clients: Client[];
@@ -110,7 +112,6 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true); const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(0);
-  const [access, setAccess] = useState(false);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const revision = useRef(0);
   const pending = useRef(0);
@@ -120,12 +121,24 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try { const data = await api<State>('/state'); if (version === revision.current) { setState(previous => JSON.stringify(previous) === JSON.stringify(data) ? previous : data); setLoaded(true); setError(''); } }
     catch (e) { setError((e as Error).message); }
   };
+  const clearSession = useCallback(() => {
+    setUser(null);
+    setState(emptyState);
+    setLoaded(false);
+  }, []);
+  const signOut = async () => {
+    try {
+      await api('/auth/logout', 'POST');
+      clearSession();
+    } catch (error) {
+      setError((error as Error).message);
+    }
+  };
   useEffect(() => {
     api('/auth/me').then(r => setUser(r.user)).catch(() => {}).finally(() => setChecking(false));
-    const expired = () => { setUser(null); setState(emptyState); setLoaded(false); };
-    window.addEventListener('session-expired', expired);
-    return () => window.removeEventListener('session-expired', expired);
-  }, []);
+    window.addEventListener('session-expired', clearSession);
+    return () => window.removeEventListener('session-expired', clearSession);
+  }, [clearSession]);
   useEffect(() => { if (user) void refresh(); }, [user]);
   useEffect(() => {
     if (!user) return;
@@ -266,7 +279,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [accounts, clients, projects, payments, transfers, expenses, settings, currentMonth]);
 
   if (checking) return <div className="p-10">Connecting to Xavinex…</div>;
-  if (!user) return <Login onLogin={nextUser => { setState(emptyState); setLoaded(false); setAccess(false); setError(''); setUser(nextUser); }} />;
+  if (!user) return <Login onLogin={nextUser => { setState(emptyState); setLoaded(false); setError(''); setUser(nextUser); }} />;
   return (
     <DataContext.Provider
       value={{
@@ -274,6 +287,9 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         workspaceReady: loaded,
         workspaceError: error,
         retryWorkspace: refresh,
+        dismissWorkspaceError: () => setError(''),
+        signOut,
+        clearSession,
         accounts,
         clients,
         projects,
@@ -305,14 +321,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         metrics,
       }}
     >
-      <div className="bg-slate-900 text-white text-xs px-4 py-2 flex items-center justify-end gap-4">
-        <span>{user.companyName} · {user.name} · {user.role}</span>
-        <button onClick={() => setAccess(!access)}>Account & access</button>
-        <button onClick={async () => { try { await api('/auth/logout', 'POST'); setUser(null); setState(emptyState); setLoaded(false); } catch (e) { setError((e as Error).message); } }}>Sign out</button>
-      </div>
-      {loaded && error && <div role="alert" className="bg-red-50 text-red-800 p-3 flex gap-4">{error}<button onClick={() => setError('')}>Dismiss</button></div>}
       {busy > 0 && <div className="fixed inset-0 z-[100] bg-slate-900/20 flex items-center justify-center" role="status"><span className="bg-white rounded-lg p-5 shadow">Saving…</span></div>}
-      {access && <AccessSettings user={user} onPasswordChanged={() => { setUser(null); setLoaded(false); }} />}
       <React.Fragment key={user.companyId}>{children}</React.Fragment>
     </DataContext.Provider>
   );

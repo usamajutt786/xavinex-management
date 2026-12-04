@@ -1,10 +1,11 @@
+import { chartColors } from '../../utils/chartColors';
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ArrowDownRight, ArrowUpRight, Banknote, BriefcaseBusiness, CircleDollarSign, Wallet } from 'lucide-react';
 import { cents, money, months } from './model';
 import type { Currency, Dashboard } from './model';
 import { Metrics, panel, usePayroll, Loading } from './ui';
 
-const colors = ['#00AEEF', '#FF6600', '#22C55E', '#8B5CF6'];
+const colors = [chartColors.blue, chartColors.orange];
 type ChartPoint = { name: string; [key: string]: number | string };
 type Series = { key: string; label: string };
 function Chart({ title, data, series, currency, trend = false }: {
@@ -12,11 +13,10 @@ function Chart({ title, data, series, currency, trend = false }: {
 }) {
   const axis = (value: number) => Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
   const axes = <>
-    <CartesianGrid stroke="var(--payroll-grid)" strokeDasharray="4 4" vertical={false} />
-    <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--payroll-muted)' }} tickLine={false} axisLine={false} interval={0} />
-    <YAxis tickFormatter={axis} width={43} tick={{ fontSize: 11, fill: 'var(--payroll-muted)' }} tickLine={false} axisLine={false} allowDecimals={Boolean(currency)} />
-    <Tooltip formatter={value => currency ? money(Number(value), currency) : Number(value)}
-      contentStyle={{ background: 'var(--payroll-surface)', color: 'var(--payroll-text)', border: '1px solid var(--payroll-grid)', borderRadius: 12 }} />
+    <CartesianGrid stroke={chartColors.grid} strokeDasharray="4 4" vertical={false} />
+    <XAxis dataKey="name" tick={{ fontSize: 11, fill: chartColors.label }} tickLine={false} axisLine={false} interval={0} />
+    <YAxis tickFormatter={axis} width={43} tick={{ fontSize: 11, fill: chartColors.label }} tickLine={false} axisLine={false} allowDecimals={Boolean(currency)} />
+    <Tooltip formatter={value => currency ? money(Number(value), currency) : Number(value)} />
     {series.length > 1 && <Legend wrapperStyle={{ fontSize: 11 }} />}
   </>;
   return <section className={`${panel} min-w-0 space-y-4 p-4 sm:p-5`}>
@@ -58,7 +58,7 @@ export default function Overview({ year, month, revision }: { year: number; mont
   const isEmpty = !data.months.some(item => item.payable || item.salaryPaid || item.outsourcedPaid || item.waitingCount || item.paidCount);
   const kpis = [
     { label: 'Total HR expenditure', value: cash / 100, detail: change ? `${percent === null ? format(Math.abs(change)) : Math.abs(percent).toFixed(1) + '%'} ${change > 0 ? 'higher' : 'lower'} than prior month` : 'No change from prior month',
-      Icon: change < 0 ? ArrowDownRight : ArrowUpRight, tone: 'bg-[#102A3A] text-white border-[#102A3A]', icon: 'bg-white/12 text-[#66D0FF]' },
+      Icon: change < 0 ? ArrowDownRight : ArrowUpRight, tone: 'bg-navy text-white border-navy', icon: 'bg-white/12 text-blue-300' },
     { label: 'Total monthly payroll', value: row.payable, detail: 'Confirmed salary liabilities', Icon: Wallet, tone: 'bg-sky-50 border-sky-200 text-sky-950', icon: 'bg-sky-100 text-sky-800' },
     { label: 'In-house salary expense', value: row.salaryPaid, detail: 'Salary payments made', Icon: Banknote, tone: 'bg-white border-slate-200 text-slate-950', icon: 'bg-emerald-100 text-emerald-800' },
     { label: 'Outsourced payments', value: row.outsourcedPaid, detail: 'Project payments made', Icon: BriefcaseBusiness, tone: 'bg-orange-50 border-orange-200 text-orange-950', icon: 'bg-orange-100 text-orange-800' },

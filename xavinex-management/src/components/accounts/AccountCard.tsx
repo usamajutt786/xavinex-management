@@ -65,7 +65,7 @@ export const AccountCard: React.FC<AccountCardProps> = ({
       case 'payoneer':
         return 'bg-amber-500';
       case 'bank':
-        return 'bg-blue-600';
+        return 'bg-brand-blue';
       case 'petty_cash':
         return 'bg-purple-600';
     }
@@ -112,7 +112,7 @@ export const AccountCard: React.FC<AccountCardProps> = ({
         </div>
 
         {/* Current Balance Display */}
-        <div className="my-3.5 bg-gradient-to-br from-slate-50 to-slate-100/50 rounded-xl p-3.5 border border-slate-200/70">
+        <div className="my-3.5 bg-blue-50 rounded-xl p-3.5 border border-slate-200/70">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">
             Current Available Balance
           </span>

@@ -1,3 +1,4 @@
+import { chartCategoryColors, chartColors, projectStatusChartColors } from '../../utils/chartColors';
 import { useData } from '../../context/DataContext';
 import { businessDate } from '../../utils/formatters';
 import React, { useState, useMemo } from 'react';
@@ -58,22 +59,21 @@ interface AnalyticsViewProps {
   transactions: AccountTransaction[];
 }
 
-// Enterprise Custom Tooltip
 const AnalyticsTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-slate-900/95 text-white px-3.5 py-2.5 rounded-xl shadow-2xl border border-slate-700/80 text-xs backdrop-blur-md z-30">
-        <div className="font-bold text-slate-300 pb-1.5 border-b border-slate-800 text-[11px]">
+      <div className="bg-white text-slate-900 px-3.5 py-2.5 rounded-xl shadow-lg border border-slate-200 text-xs z-30">
+        <div className="font-bold text-slate-900 pb-1.5 border-b border-slate-200 text-[11px]">
           {label}
         </div>
         <div className="pt-1.5 space-y-1">
           {payload.map((item: any, idx: number) => (
             <div key={idx} className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-1.5 text-slate-300 text-[11px]">
+              <span className="flex items-center gap-1.5 text-slate-700 text-[11px]">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
                 {item.name}:
               </span>
-              <span className="font-extrabold text-white text-xs">
+              <span className="font-extrabold text-slate-900 text-xs">
                 {typeof item.value === 'number'
                   ? item.name.includes('%') || item.name.toLowerCase().includes('rate') || item.name.toLowerCase().includes('percentage')
                     ? `${item.value.toFixed(1)}%`
@@ -108,10 +108,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const fiverrAccounts = accounts.filter((a) => a.type === 'fiverr');
   const payoneerAccounts = accounts.filter((a) => a.type === 'payoneer');
   const bankAndCashAccounts = accounts.filter((a) => a.type === 'bank' || a.type === 'petty_cash');
-
-  // Vibrant palette
-  const COLORS = ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#06B6D4', '#14B8A6'];
-  const STATUS_COLORS = ['#10B981', '#2563EB', '#8B5CF6', '#F59E0B', '#EF4444'];
 
   // 1. Comprehensive Monthly Timeline (Strict chronological order)
   const monthlyTimelineData = useMemo(() => {
@@ -430,22 +426,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       <AreaChart data={monthlyTimelineData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                         <defs>
                           <linearGradient id="bookedAreaGrad2" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#2563EB" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
+                            <stop offset="5%" stopColor={chartColors.blue} stopOpacity={0.3} />
+                            <stop offset="95%" stopColor={chartColors.blue} stopOpacity={0.0} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => `$${v}`} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                        <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip content={<AnalyticsTooltip />} />
                         <Area
                           type="monotone"
                           dataKey="booked"
                           name="Booked Business"
-                          stroke="#2563EB"
+                          stroke={chartColors.blueStroke}
                           strokeWidth={2.5}
                           fill="url(#bookedAreaGrad2)"
-                          dot={{ fill: '#2563EB', r: 4 }}
+                          dot={{ fill: chartColors.blueStroke, r: 4 }}
                           activeDot={{ r: 6 }}
                         />
                       </AreaChart>
@@ -466,22 +462,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       <AreaChart data={monthlyTimelineData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                         <defs>
                           <linearGradient id="collectedAreaGrad2" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#10B981" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                            <stop offset="5%" stopColor={chartColors.green} stopOpacity={0.3} />
+                            <stop offset="95%" stopColor={chartColors.green} stopOpacity={0.0} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => `$${v}`} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                        <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip content={<AnalyticsTooltip />} />
                         <Area
                           type="monotone"
                           dataKey="collected"
                           name="Payments Collected"
-                          stroke="#10B981"
+                          stroke={chartColors.greenStroke}
                           strokeWidth={2.5}
                           fill="url(#collectedAreaGrad2)"
-                          dot={{ fill: '#10B981', r: 4 }}
+                          dot={{ fill: chartColors.greenStroke, r: 4 }}
                           activeDot={{ r: 6 }}
                         />
                       </AreaChart>
@@ -502,26 +498,26 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <div className="h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={monthlyTimelineData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => `$${v}`} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                        <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip content={<AnalyticsTooltip />} />
                         <Line
                           type="monotone"
                           dataKey="cumulativeBooked"
                           name="Cumulative Booked"
-                          stroke="#2563EB"
+                          stroke={chartColors.blueStroke}
                           strokeWidth={2.5}
-                          dot={{ fill: '#2563EB', r: 4 }}
+                          dot={{ fill: chartColors.blueStroke, r: 4 }}
                           activeDot={{ r: 6 }}
                         />
                         <Line
                           type="monotone"
                           dataKey="cumulativeCollected"
                           name="Cumulative Collected"
-                          stroke="#10B981"
+                          stroke={chartColors.greenStroke}
                           strokeWidth={2.5}
-                          dot={{ fill: '#10B981', r: 4 }}
+                          dot={{ fill: chartColors.greenStroke, r: 4 }}
                           activeDot={{ r: 6 }}
                         />
                         <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
@@ -543,22 +539,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       <AreaChart data={monthlyTimelineData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                         <defs>
                           <linearGradient id="dueAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.35} />
-                            <stop offset="95%" stopColor="#F59E0B" stopOpacity={0.0} />
+                            <stop offset="5%" stopColor={chartColors.orange} stopOpacity={0.35} />
+                            <stop offset="95%" stopColor={chartColors.orange} stopOpacity={0.0} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => `$${v}`} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                        <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip content={<AnalyticsTooltip />} />
                         <Area
                           type="monotone"
                           dataKey="outstandingDue"
                           name="Outstanding Balance"
-                          stroke="#F59E0B"
+                          stroke={chartColors.orangeStroke}
                           strokeWidth={2.5}
                           fill="url(#dueAreaGrad)"
-                          dot={{ fill: '#F59E0B', r: 4 }}
+                          dot={{ fill: chartColors.orangeStroke, r: 4 }}
                           activeDot={{ r: 6 }}
                         />
                       </AreaChart>
@@ -586,22 +582,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       <AreaChart data={monthlyTimelineData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                         <defs>
                           <linearGradient id="netCashGrad2" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-                            <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                            <stop offset="5%" stopColor={chartColors.green} stopOpacity={0.35} />
+                            <stop offset="95%" stopColor={chartColors.green} stopOpacity={0.0} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => `$${v}`} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                        <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip content={<AnalyticsTooltip />} />
                         <Area
                           type="monotone"
                           dataKey="netCash"
                           name="Net Cash Flow"
-                          stroke="#10B981"
+                          stroke={chartColors.greenStroke}
                           strokeWidth={2.5}
                           fill="url(#netCashGrad2)"
-                          dot={{ fill: '#10B981', r: 4 }}
+                          dot={{ fill: chartColors.greenStroke, r: 4 }}
                           activeDot={{ r: 6 }}
                         />
                       </AreaChart>
@@ -633,17 +629,17 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     <div className="h-64 w-full">
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={transferDeductionData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                          <XAxis dataKey="dateLabel" tick={{ fontSize: 10, fill: '#64748B' }} />
-                          <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => `${v}%`} />
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                          <XAxis dataKey="dateLabel" tick={{ fontSize: 10, fill: chartColors.label }} />
+                          <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(v) => `${v}%`} />
                           <Tooltip content={<AnalyticsTooltip />} />
                           <Line
                             type="monotone"
                             dataKey="deductionPct"
                             name="Deduction %"
-                            stroke="#F59E0B"
+                            stroke={chartColors.orangeStroke}
                             strokeWidth={2.5}
-                            dot={{ fill: '#F59E0B', r: 4 }}
+                            dot={{ fill: chartColors.orangeStroke, r: 4 }}
                             activeDot={{ r: 6 }}
                           />
                         </LineChart>
@@ -671,22 +667,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       <AreaChart data={accountBalancesData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                         <defs>
                           <linearGradient id="liquidGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#0F172A" stopOpacity={0.35} />
-                            <stop offset="95%" stopColor="#0F172A" stopOpacity={0.0} />
+                            <stop offset="5%" stopColor={chartColors.navy} stopOpacity={0.35} />
+                            <stop offset="95%" stopColor={chartColors.navy} stopOpacity={0.0} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis dataKey="dateLabel" tick={{ fontSize: 10, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => `$${v}`} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                        <XAxis dataKey="dateLabel" tick={{ fontSize: 10, fill: chartColors.label }} />
+                        <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip content={<AnalyticsTooltip />} />
                         <Area
                           type="monotone"
                           dataKey="Total Liquid Funds"
                           name="Total Liquid Funds"
-                          stroke="#0F172A"
+                          stroke={chartColors.navy}
                           strokeWidth={2.5}
                           fill="url(#liquidGrad)"
-                          dot={{ fill: '#0F172A', r: 3 }}
+                          dot={{ fill: chartColors.navy, r: 3 }}
                           activeDot={{ r: 6 }}
                         />
                       </AreaChart>
@@ -717,9 +713,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <div className="h-80 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={accountBalancesData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis dataKey="dateLabel" tick={{ fontSize: 10, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => `$${v}`} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                        <XAxis dataKey="dateLabel" tick={{ fontSize: 10, fill: chartColors.label }} />
+                        <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip content={<AnalyticsTooltip />} />
                         <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
                         {accounts.map((acc, idx) => (
@@ -728,9 +724,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                             type="monotone"
                             dataKey={acc.id}
                             name={`${acc.name} (${acc.type.replace('_', ' ')})`}
-                            stroke={COLORS[idx % COLORS.length]}
+                            stroke={chartCategoryColors[idx % chartCategoryColors.length]}
                             strokeWidth={2.5}
-                            dot={{ fill: COLORS[idx % COLORS.length], r: 3 }}
+                            dot={{ fill: chartCategoryColors[idx % chartCategoryColors.length], r: 3 }}
                             activeDot={{ r: 6 }}
                           />
                         ))}
@@ -752,11 +748,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <div className="h-56 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={fiverrAccounts.map(account => ({ ...account, currentBalance: convertToUSD(account.currentBalance, account.currency, rates) }))} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
                         <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip formatter={(v: any) => [`$${v}`, 'Balance']} />
-                        <Bar dataKey="currentBalance" name="Current Balance" fill="#10B981" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="currentBalance" name="Current Balance" fill={chartColors.green} radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -768,11 +764,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <div className="h-56 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={payoneerAccounts.map(account => ({ ...account, currentBalance: convertToUSD(account.currentBalance, account.currency, rates) }))} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
                         <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip formatter={(v: any) => [`$${v}`, 'Balance']} />
-                        <Bar dataKey="currentBalance" name="Current Balance" fill="#F59E0B" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="currentBalance" name="Current Balance" fill={chartColors.orange} radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -794,22 +790,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       <AreaChart data={monthlyTimelineData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                         <defs>
                           <linearGradient id="expensesAreaGrad3" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#EF4444" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="#EF4444" stopOpacity={0.0} />
+                            <stop offset="5%" stopColor={chartColors.red} stopOpacity={0.3} />
+                            <stop offset="95%" stopColor={chartColors.red} stopOpacity={0.0} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                        <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(v) => `$${v}`} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                        <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                        <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip content={<AnalyticsTooltip />} />
                         <Area
                           type="monotone"
                           dataKey="expenses"
                           name="Operating Expenses"
-                          stroke="#EF4444"
+                          stroke={chartColors.redStroke}
                           strokeWidth={2.5}
                           fill="url(#expensesAreaGrad3)"
-                          dot={{ fill: '#EF4444', r: 4 }}
+                          dot={{ fill: chartColors.redStroke, r: 4 }}
                           activeDot={{ r: 6 }}
                         />
                       </AreaChart>
@@ -827,7 +823,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                         <PieChart>
                           <Pie data={expenseCatData} dataKey="value" cx="50%" cy="50%" outerRadius={85} paddingAngle={3}>
                             {expenseCatData.map((e, idx) => (
-                              <Cell key={`cell-${idx}`} fill={COLORS[idx % COLORS.length]} />
+                              <Cell key={`cell-${idx}`} fill={chartCategoryColors[idx % chartCategoryColors.length]} />
                             ))}
                           </Pie>
                           <Tooltip formatter={(v: any) => [`$${v}`, 'Amount']} />
@@ -861,13 +857,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <div className="h-72 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={fiverrPerformanceData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
                         <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                         <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `$${v}`} />
                         <Tooltip content={<AnalyticsTooltip />} />
                         <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
-                        <Bar dataKey="booked" name="Booked Business" fill="#2563EB" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="collected" name="Payments Collected" fill="#10B981" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="booked" name="Booked Business" fill={chartColors.blue} radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="collected" name="Payments Collected" fill={chartColors.green} radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -892,7 +888,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                         <PieChart>
                           <Pie data={deliveryStatusData} dataKey="value" cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={3}>
                             {deliveryStatusData.map((e, idx) => (
-                              <Cell key={`cell-deliv-${idx}`} fill={STATUS_COLORS[idx % STATUS_COLORS.length]} />
+                              <Cell key={`cell-deliv-${idx}`} fill={projectStatusChartColors[e.name]} />
                             ))}
                           </Pie>
                           <Tooltip formatter={(v: any) => [v, 'Projects']} />
@@ -918,9 +914,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie data={paymentStatusData} dataKey="value" cx="50%" cy="50%" innerRadius={50} outerRadius={80} paddingAngle={3}>
-                            <Cell fill="#10B981" />
-                            <Cell fill="#F59E0B" />
-                            <Cell fill="#EF4444" />
+                            <Cell fill={chartColors.green} />
+                            <Cell fill={chartColors.orange} />
+                            <Cell fill={chartColors.red} />
                           </Pie>
                           <Tooltip formatter={(v: any) => [v, 'Projects']} />
                           <Legend wrapperStyle={{ fontSize: '11px' }} />

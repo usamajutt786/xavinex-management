@@ -23,7 +23,7 @@ export function AccessSettings({ user, onPasswordChanged }: { user: User; onPass
     }); }}>
       <label className="text-sm">Current password<input aria-label="Current password" className="block border rounded p-2" type="password" required autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} /></label>
       <label className="text-sm">New password (12+ characters)<input aria-label="New password" className="block border rounded p-2" type="password" required minLength={12} maxLength={128} autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} /></label>
-      <button disabled={busy} className="bg-blue-600 text-white p-2 rounded">Change password</button>
+      <button disabled={busy} className="action-primary p-2 rounded">Change password</button>
     </form>
     {user.role === 'admin' && <>
       <h3 className="font-semibold">Workspace users</h3>
@@ -34,7 +34,7 @@ export function AccessSettings({ user, onPasswordChanged }: { user: User; onPass
         <input aria-label="New user email" placeholder="Email" type="email" className="border rounded p-2" required value={email} onChange={e => setEmail(e.target.value)} />
         <input aria-label="New user password" placeholder="Password (12+ characters)" type="password" autoComplete="new-password" minLength={12} maxLength={128} className="border rounded p-2" required value={password} onChange={e => setPassword(e.target.value)} />
         <select aria-label="New user role" className="border rounded p-2" value={role} onChange={e => setRole(e.target.value)}>{['admin', 'operator', 'viewer'].map(r => <option key={r}>{r}</option>)}</select>
-        <button disabled={busy} className="bg-blue-600 text-white p-2 rounded">Add user</button>
+        <button disabled={busy} className="action-primary p-2 rounded">Add user</button>
       </form>
       <ul className="space-y-2">{users.map(u => <li key={u.id} className="flex flex-wrap gap-3 items-center text-sm border-b py-2">
         <span>{u.name} ({u.email})</span>

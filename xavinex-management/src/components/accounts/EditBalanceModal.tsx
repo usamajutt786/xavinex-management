@@ -195,7 +195,7 @@ export const EditBalanceModal: React.FC<EditBalanceModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors cursor-pointer shadow-xs"
+              className="px-4 py-2 text-xs font-medium action-primary rounded-lg transition-colors cursor-pointer shadow-xs"
             >
               Review Changes
             </button>
@@ -273,7 +273,7 @@ export const EditBalanceModal: React.FC<EditBalanceModalProps> = ({
             <button
               type="button"
               onClick={handleFinalSubmit}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold action-primary rounded-lg shadow-xs cursor-pointer"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               Confirm & Save Adjustment

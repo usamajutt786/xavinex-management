@@ -172,6 +172,61 @@ test('owners can complete monthly payroll and record outsourced payments', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
+test('account and page navigation stay visible while the workspace and sidebar scroll independently', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 420 });
+  await signIn(page);
+  const main = page.getByRole('main');
+  const header = page.getByRole('banner');
+  const account = page.getByRole('button', { name: 'Account & access', exact: true });
+  const sidebar = page.getByRole('navigation', { name: 'Main navigation' });
+  const sidebarBrand = page.getByText('Management System', { exact: true });
+  const sidebarStatus = page.getByText('Strict Audit Ledger Active', { exact: true });
+  const chartHeading = page.getByRole('heading', { name: 'Monthly Business Locked' });
+  await expect(chartHeading).toBeAttached();
+  const top = async locator => (await locator.boundingBox()).y;
+  const fixedElements = [account, header, sidebarBrand, sidebarStatus];
+  const fixedPositions = await Promise.all(fixedElements.map(top));
+
+  const headerBox = await header.boundingBox();
+  expect(await top(main)).toBe(headerBox.y + headerBox.height);
+  await main.hover();
+  await page.mouse.wheel(0, 900);
+  await expect.poll(() => main.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await Promise.all(fixedElements.map(top))).toEqual(fixedPositions);
+
+  await account.click();
+  await expect(page.getByRole('heading', { name: 'Account & access' })).toBeInViewport();
+  await expect.poll(() => main.evaluate(element => element.scrollTop)).toBe(0);
+  await account.click();
+
+  await sidebar.getByRole('button', { name: 'Payroll', exact: true }).click();
+  await expect(sidebar.getByRole('button', { name: 'Payroll', exact: true })).toHaveAttribute('aria-expanded', 'true');
+  expect(await sidebar.evaluate(element => getComputedStyle(element).scrollbarWidth)).toBe('none');
+  await sidebar.hover();
+  await page.mouse.wheel(0, 900);
+  await expect.poll(() => sidebar.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  expect(await Promise.all(fixedElements.map(top))).toEqual(fixedPositions);
+  await sidebar.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(header.getByRole('heading', { name: 'System Configuration & Currency' })).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 600 });
+  await expect(sidebar).toBeHidden();
+  const mobileToggle = header.getByRole('button', { name: 'Open Navigation' });
+  const project = header.getByRole('button', { name: 'Project', exact: true });
+  const mobileHeader = await header.boundingBox();
+  const projectBox = await project.boundingBox();
+  expect(projectBox.x + projectBox.width).toBeLessThanOrEqual(mobileHeader.width);
+  expect(await top(main)).toBe(mobileHeader.y + mobileHeader.height);
+  await mobileToggle.click();
+  await expect(sidebar.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(sidebar).toBeHidden();
+  await expect(mobileToggle).toBeFocused();
+  await project.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
 test('dashboard locks full project budgets by confirmation month independently of later payments', async ({ page }) => {
   await signIn(page);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());

@@ -77,7 +77,7 @@ export function MonthlyDetail({ periodId, generated, revision, settings, onSaved
       <h3 className="text-lg leading-tight font-bold">{periodLabel(periodId)}</h3>
       <p className={`mt-0.5 ${metadata}`}>Payroll has yet to be generated.</p>
     </div>
-    <button className="cursor-pointer rounded-xl bg-[var(--payroll-orange)] px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-[var(--payroll-orange-light)]" onClick={() => setGenerate(true)}>Generate payroll</button>
+    <button className="cursor-pointer rounded-xl bg-brand-orange px-4 py-2.5 text-sm font-semibold text-black hover:bg-brand-orange-light" onClick={() => setGenerate(true)}>Generate payroll</button>
     {generate && <GenerationForm period={periodId} multiplier={settings.multiplier} close={() => setGenerate(false)} saved={onSaved} />}
   </section>;
 }

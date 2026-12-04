@@ -50,6 +50,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { user } = useData();
   const [payrollExpanded, setPayrollExpanded] = React.useState(false);
+  const navigationRef = React.useRef<HTMLElement>(null);
+  React.useEffect(() => {
+    if (!isOpenMobile) return;
+    const navigation = navigationRef.current;
+    const activeItem = navigation?.querySelector<HTMLButtonElement>('[aria-current="page"]');
+    const expandedItem = navigation?.querySelector<HTMLButtonElement>('[aria-expanded="true"]');
+    (activeItem ?? expandedItem ?? navigation?.querySelector('button'))?.focus();
+  }, [isOpenMobile]);
   const navItems: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'clients', label: 'Clients', icon: Users },
@@ -71,19 +79,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile backdrop */}
       {isOpenMobile && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-navy-deep/60 backdrop-blur-xs lg:hidden"
           onClick={onCloseMobile}
         />
       )}
 
       <aside
-        className={`fixed top-0 left-0 bottom-0 z-50 w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-200 lg:translate-x-0 border-r border-slate-800 ${
-          isOpenMobile ? 'translate-x-0' : '-translate-x-full'
+        id="workspace-sidebar"
+        onKeyDown={event => {
+          if (isOpenMobile && event.key === 'Escape') onCloseMobile();
+        }}
+        className={`fixed top-0 left-0 bottom-0 z-50 w-64 workspace-sidebar bg-navy text-nav-muted flex flex-col duration-200 lg:visible lg:translate-x-0 border-r border-nav-line ${
+          isOpenMobile
+            ? 'visible translate-x-0 motion-safe:transition-transform'
+            : 'invisible -translate-x-full motion-safe:transition-[translate,visibility]'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center px-5 border-b border-slate-800 gap-3 bg-slate-950/40">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-black text-base shadow-sm ring-2 ring-blue-500/30">
+        <div className="h-16 shrink-0 flex items-center px-5 border-b border-nav-line gap-3 bg-navy-deep">
+          <div className="w-8 h-8 rounded-lg workspace-logo flex items-center justify-center text-white font-black text-base ring-2">
             X
           </div>
           <div>
@@ -93,14 +107,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {user.role}
               </span>
             </div>
-            <div className="text-[10px] text-slate-400 font-medium tracking-wide">
+            <div className="text-[10px] text-nav-muted font-medium tracking-wide">
               Management System
             </div>
           </div>
         </div>
 
         {/* Navigation list */}
-        <nav aria-label="Main navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <nav ref={navigationRef} aria-label="Main navigation" className="workspace-sidebar-scroll min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-y-contain px-3 py-3">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isPayroll = item.id === 'payroll';
@@ -120,26 +134,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onSelectTab(item.id);
                     onCloseMobile();
                   }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer pointer-coarse:min-h-10 ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-sm font-bold'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/80'
+                      ? 'bg-nav-active text-white shadow-xs font-bold'
+                      : 'text-nav-muted hover:text-white hover:bg-nav-hover'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-slate-400'}`} />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-blue-300' : 'text-nav-muted'}`} />
                     <span>{item.label}</span>
                   </div>
                   {isPayroll
                     ? <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${payrollExpanded ? 'rotate-180' : ''}`} />
-                    : isActive && <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 text-blue-200" />}
+                    : isActive && <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 text-blue-300" />}
                 </button>
-                {isPayroll && <ul id="payroll-navigation" hidden={!payrollExpanded} className="ml-5 mt-1 space-y-1 border-l border-slate-700 pl-2">
+                {isPayroll && <ul id="payroll-navigation" hidden={!payrollExpanded} className="ml-5 mt-1 space-y-0.5 border-l border-nav-line pl-2">
                   {payrollTabs.map(tab => <li key={tab.id}>
                     <button
                       aria-current={currentTab === tab.id ? 'page' : undefined}
-                      className={`w-full cursor-pointer rounded-lg px-3 py-2 text-left text-xs font-semibold transition-colors ${currentTab === tab.id
-                        ? 'bg-slate-800 text-blue-200' : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100'}`}
+                      className={`w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-xs font-semibold transition-colors pointer-coarse:min-h-10 ${currentTab === tab.id
+                        ? 'bg-nav-active text-blue-300' : 'text-nav-muted hover:bg-nav-hover hover:text-white'}`}
                       onClick={() => { onSelectTab(tab.id); onCloseMobile(); }}
                     >{tab.label}</button>
                   </li>)}
@@ -150,15 +164,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
 
         {/* Bottom Status */}
-        <div className="p-3 border-t border-slate-800/80 bg-slate-950/30 text-[11px] text-slate-400">
+        <div className="shrink-0 p-3 border-t border-nav-line/80 bg-navy-deep text-[11px] text-nav-muted">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-slate-400 font-medium">{user.name}</span>
+            <span className="text-nav-muted font-medium">{user.name}</span>
             <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
               Connected
             </span>
           </div>
-          <div className="text-slate-500 truncate text-[10px]">
+          <div className="text-nav-muted truncate text-[10px]">
             Strict Audit Ledger Active
           </div>
         </div>

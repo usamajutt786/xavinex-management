@@ -76,16 +76,16 @@ export const KPIGrid: React.FC<KPIGridProps> = ({
       {/* SECTION 1: PRIMARY FINANCIAL COMMAND CARDS (Spacious 4-Card Executive Grid) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: TOTAL CURRENT AVAILABLE BALANCE (HERO CARD) */}
-        <div className="bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950 text-white p-5 rounded-2xl shadow-md border border-slate-800/80 hover:shadow-xl transition-all relative overflow-hidden group">
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-500 via-cyan-400 to-emerald-400" />
+        <div className="bg-navy text-white p-5 rounded-2xl shadow-md border border-nav-line hover:shadow-lg transition-all relative overflow-hidden group">
+          <div className="absolute top-0 left-0 right-0 h-1.5 bg-brand-blue" />
           <div className="flex items-center justify-between mb-2.5">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-[11px] font-extrabold uppercase tracking-widest text-slate-300">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+              <span className="text-[11px] font-extrabold uppercase tracking-widest text-nav-muted">
                 net Worth
               </span>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-blue-300 backdrop-blur-md">
+            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-blue-300">
               <Wallet className="w-5 h-5" />
             </div>
           </div>
@@ -94,25 +94,25 @@ export const KPIGrid: React.FC<KPIGridProps> = ({
             {formatCurrency(metrics.availableBalanceUSD, 'USD')}
           </div>
 
-          <p className="text-[11px] text-slate-300 font-medium">
+          <p className="text-[11px] text-nav-muted font-medium">
             All account balances, including booked Fiverr projects
           </p>
 
           {/* Quick Category Balance Micro-Badges */}
-          <div className="grid grid-cols-2 gap-1.5 pt-3 mt-3 border-t border-slate-800/80 text-[10px]">
-            <div className="bg-white/5 px-2 py-1 rounded-md text-slate-300 flex justify-between">
+          <div className="grid grid-cols-2 gap-1.5 pt-3 mt-3 border-t border-nav-line text-[10px]">
+            <div className="bg-white/5 px-2 py-1 rounded-md text-nav-muted flex justify-between">
               <span className="text-emerald-400 font-bold">Fiverr:</span>
               <span className="font-semibold">{formatCurrency(metrics.totalFiverrBalanceUSD, 'USD')}</span>
             </div>
-            <div className="bg-white/5 px-2 py-1 rounded-md text-slate-300 flex justify-between">
+            <div className="bg-white/5 px-2 py-1 rounded-md text-nav-muted flex justify-between">
               <span className="text-amber-400 font-bold">Payoneer:</span>
               <span className="font-semibold">{formatCurrency(metrics.totalPayoneerBalanceUSD, 'USD')}</span>
             </div>
-            <div className="bg-white/5 px-2 py-1 rounded-md text-slate-300 flex justify-between">
+            <div className="bg-white/5 px-2 py-1 rounded-md text-nav-muted flex justify-between">
               <span className="text-blue-400 font-bold">Bank:</span>
               <span className="font-semibold">{formatCurrency(metrics.totalBankBalanceUSD, 'USD')}</span>
             </div>
-            <div className="bg-white/5 px-2 py-1 rounded-md text-slate-300 flex justify-between">
+            <div className="bg-white/5 px-2 py-1 rounded-md text-nav-muted flex justify-between">
               <span className="text-purple-400 font-bold">Cash:</span>
               <span className="font-semibold">{formatCurrency(metrics.totalPettyCashBalanceUSD, 'USD')}</span>
             </div>

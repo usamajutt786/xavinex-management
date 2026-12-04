@@ -1,3 +1,4 @@
+import { chartCategoryColors, chartColors, projectStatusChartColors } from '../../utils/chartColors';
 import { convertToUSD } from '../../utils/formatters';
 import { useData } from '../../context/DataContext';
 import { BusinessLocked } from './BusinessLocked';
@@ -47,22 +48,21 @@ interface DashboardChartsProps {
   transfers: FundTransfer[];
 }
 
-// Sleek Glassmorphic Tooltip
 const CustomChartTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-slate-900/95 text-white px-3.5 py-2.5 rounded-xl shadow-xl border border-slate-700/80 text-xs backdrop-blur-md z-30">
-        <div className="font-semibold text-slate-300 pb-1.5 border-b border-slate-800 text-[11px]">
+      <div className="bg-white text-slate-900 px-3.5 py-2.5 rounded-xl shadow-lg border border-slate-200 text-xs z-30">
+        <div className="font-semibold text-slate-900 pb-1.5 border-b border-slate-200 text-[11px]">
           {label}
         </div>
         <div className="pt-1.5 space-y-1">
           {payload.map((item: any, idx: number) => (
             <div key={idx} className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-1.5 text-slate-300 text-[11px]">
+              <span className="flex items-center gap-1.5 text-slate-700 text-[11px]">
                 <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
                 {item.name}:
               </span>
-              <span className="font-bold text-white text-xs">
+              <span className="font-bold text-slate-900 text-xs">
                 {typeof item.value === 'number' ? formatCurrency(item.value, 'USD') : item.value}
               </span>
             </div>
@@ -208,17 +208,15 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     });
 
     const items = [
-      { name: 'Fiverr Accounts', value: fiverr, color: '#10B981' },
-      { name: 'Payoneer Accounts', value: payoneer, color: '#F59E0B' },
-      { name: 'Bank Accounts', value: bank, color: '#2563EB' },
-      { name: 'Petty Cash', value: pettyCash, color: '#8B5CF6' },
+      { name: 'Fiverr Accounts', value: fiverr, color: chartColors.green },
+      { name: 'Payoneer Accounts', value: payoneer, color: chartColors.orange },
+      { name: 'Bank Accounts', value: bank, color: chartColors.blue },
+      { name: 'Petty Cash', value: pettyCash, color: chartColors.navy },
     ];
 
     return items.filter((i) => i.value > 0);
   }, [accounts, rates]);
 
-  const PIE_COLORS = ['#2563EB', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#06B6D4', '#64748B'];
-  const STATUS_COLORS = ['#10B981', '#2563EB', '#8B5CF6', '#F59E0B'];
 
   return (
     <div className="space-y-6">
@@ -231,7 +229,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-blue-600" />
                   Monthly Business Booked vs. Collections
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -300,65 +298,65 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                   <AreaChart data={monthlyComparisonData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                     <defs>
                       <linearGradient id="bookedGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#2563EB" stopOpacity={0.25} />
-                        <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
+                        <stop offset="5%" stopColor={chartColors.blue} stopOpacity={0.25} />
+                        <stop offset="95%" stopColor={chartColors.blue} stopOpacity={0.0} />
                       </linearGradient>
                       <linearGradient id="collectedGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#10B981" stopOpacity={0.25} />
-                        <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                        <stop offset="5%" stopColor={chartColors.green} stopOpacity={0.25} />
+                        <stop offset="95%" stopColor={chartColors.green} stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                    <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(val) => `$${val}`} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                    <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                    <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(val) => `$${val}`} />
                     <Tooltip content={<CustomChartTooltip />} />
                     <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
                     <Area
                       type="monotone"
                       dataKey="booked"
                       name="Booked Business"
-                      stroke="#2563EB"
+                      stroke={chartColors.blueStroke}
                       strokeWidth={2.5}
                       fillOpacity={1}
                       fill="url(#bookedGradient)"
-                      dot={{ fill: '#2563EB', r: 3 }}
-                      activeDot={{ r: 6, stroke: '#FFFFFF', strokeWidth: 2 }}
+                      dot={{ fill: chartColors.blueStroke, r: 3 }}
+                      activeDot={{ r: 6, stroke: chartColors.white, strokeWidth: 2 }}
                     />
                     <Area
                       type="monotone"
                       dataKey="collected"
                       name="Payments Collected"
-                      stroke="#10B981"
+                      stroke={chartColors.greenStroke}
                       strokeWidth={2.5}
                       fillOpacity={1}
                       fill="url(#collectedGradient)"
-                      dot={{ fill: '#10B981', r: 3 }}
-                      activeDot={{ r: 6, stroke: '#FFFFFF', strokeWidth: 2 }}
+                      dot={{ fill: chartColors.greenStroke, r: 3 }}
+                      activeDot={{ r: 6, stroke: chartColors.white, strokeWidth: 2 }}
                     />
                   </AreaChart>
                 ) : (
                   <LineChart data={monthlyComparisonData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                    <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(val) => `$${val}`} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                    <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                    <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(val) => `$${val}`} />
                     <Tooltip content={<CustomChartTooltip />} />
                     <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
                     <Line
                       type="monotone"
                       dataKey="booked"
                       name="Booked Business"
-                      stroke="#2563EB"
+                      stroke={chartColors.blueStroke}
                       strokeWidth={2.5}
-                      dot={{ fill: '#2563EB', r: 4 }}
+                      dot={{ fill: chartColors.blueStroke, r: 4 }}
                       activeDot={{ r: 6 }}
                     />
                     <Line
                       type="monotone"
                       dataKey="collected"
                       name="Payments Collected"
-                      stroke="#10B981"
+                      stroke={chartColors.greenStroke}
                       strokeWidth={2.5}
-                      dot={{ fill: '#10B981', r: 4 }}
+                      dot={{ fill: chartColors.greenStroke, r: 4 }}
                       activeDot={{ r: 6 }}
                     />
                   </LineChart>
@@ -386,7 +384,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
             <div className="flex items-center justify-between mb-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
                   Monthly Net Operating Cash Flow
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -425,24 +423,24 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                 <AreaChart data={monthlyComparisonData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorCash" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor={chartColors.green} stopOpacity={0.35} />
+                      <stop offset="95%" stopColor={chartColors.green} stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                  <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(val) => `$${val}`} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                  <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                  <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(val) => `$${val}`} />
                   <Tooltip content={<CustomChartTooltip />} />
                   <Area
                     type="monotone"
                     dataKey="netCashFlow"
                     name="Net Cash Flow"
-                    stroke="#10B981"
+                    stroke={chartColors.greenStroke}
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#colorCash)"
-                    dot={{ fill: '#10B981', r: 3 }}
-                    activeDot={{ r: 6, stroke: '#FFFFFF', strokeWidth: 2 }}
+                    dot={{ fill: chartColors.greenStroke, r: 3 }}
+                    activeDot={{ r: 6, stroke: chartColors.white, strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -488,22 +486,22 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                 <AreaChart data={monthlyComparisonData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="expenseTrendGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#EF4444" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#EF4444" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor={chartColors.red} stopOpacity={0.25} />
+                      <stop offset="95%" stopColor={chartColors.red} stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                  <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(val) => `$${val}`} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                  <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                  <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(val) => `$${val}`} />
                   <Tooltip content={<CustomChartTooltip />} />
                   <Area
                     type="monotone"
                     dataKey="expenses"
                     name="Operating Expenses"
-                    stroke="#EF4444"
+                    stroke={chartColors.redStroke}
                     strokeWidth={2.5}
                     fill="url(#expenseTrendGrad)"
-                    dot={{ fill: '#EF4444', r: 3 }}
+                    dot={{ fill: chartColors.redStroke, r: 3 }}
                     activeDot={{ r: 6 }}
                   />
                 </AreaChart>
@@ -534,13 +532,13 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
             <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyComparisonData} margin={{ top: 10, right: 15, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                  <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: '#64748B' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748B' }} tickFormatter={(val) => `$${val}`} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
+                  <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: chartColors.label }} />
+                  <YAxis tick={{ fontSize: 11, fill: chartColors.label }} tickFormatter={(val) => `$${val}`} />
                   <Tooltip content={<CustomChartTooltip />} />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
-                  <Bar dataKey="inflow" name="Inflow (Payments)" fill="#10B981" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="outflow" name="Outflow (Expenses)" fill="#EF4444" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="inflow" name="Inflow (Payments)" fill={chartColors.green} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="outflow" name="Outflow (Expenses)" fill={chartColors.red} radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -578,7 +576,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                     dataKey="value"
                   >
                     {expenseCategoryData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
+                      <Cell key={`cell-${index}`} fill={chartCategoryColors[index % chartCategoryColors.length]} />
                     ))}
                   </Pie>
                   <Tooltip formatter={(val: any) => [`$${val}`, 'Amount']} />
@@ -617,7 +615,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
                     dataKey="value"
                   >
                     {projectStatusData.map((entry, index) => (
-                      <Cell key={`cell-status-${index}`} fill={STATUS_COLORS[index % STATUS_COLORS.length]} />
+                      <Cell key={`cell-status-${index}`} fill={projectStatusChartColors[entry.name]} />
                     ))}
                   </Pie>
                   <Tooltip formatter={(val: any) => [val, 'Projects']} />
@@ -646,11 +644,11 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={topClientsData} layout="vertical" margin={{ top: 0, right: 10, left: 15, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#F1F5F9" />
-                  <XAxis type="number" tick={{ fontSize: 9, fill: '#64748B' }} tickFormatter={(v) => `$${v}`} />
-                  <YAxis dataKey="name" type="category" tick={{ fontSize: 10, fill: '#334155' }} width={75} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chartColors.grid} />
+                  <XAxis type="number" tick={{ fontSize: 9, fill: chartColors.label }} tickFormatter={(v) => `$${v}`} />
+                  <YAxis dataKey="name" type="category" tick={{ fontSize: 10, fill: chartColors.navy }} width={75} />
                   <Tooltip formatter={(val: any) => [`$${val}`, 'Booked']} />
-                  <Bar dataKey="booked" name="Booked" fill="#2563EB" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="booked" name="Booked" fill={chartColors.blue} radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

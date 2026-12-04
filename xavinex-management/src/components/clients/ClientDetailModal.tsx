@@ -1,3 +1,4 @@
+import { chartColors } from '../../utils/chartColors';
 import { convertToUSD } from '../../utils/formatters';
 import { useData } from '../../context/DataContext';
 import React from 'react';
@@ -223,27 +224,27 @@ export const ClientDetailModal: React.FC<ClientDetailModalProps> = ({
             <div className="h-44 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={growthChartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={chartColors.grid} />
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 10, fill: '#64748B' }}
+                    tick={{ fontSize: 10, fill: chartColors.label }}
                     tickFormatter={(val) => formatDate(val)}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: '#64748B' }}
+                    tick={{ fontSize: 10, fill: chartColors.label }}
                     tickFormatter={(val) => `$${val}`}
                   />
                   <Tooltip
                     formatter={(val: any) => [`$${val}`, 'Cumulative Booked']}
                     labelFormatter={(label) => `Date: ${formatDate(String(label))}`}
-                    contentStyle={{ fontSize: '11px', borderRadius: '8px', border: '1px solid #CBD5E1' }}
+                    contentStyle={{ fontSize: '11px' }}
                   />
                   <Line
                     type="monotone"
                     dataKey="cumulative"
-                    stroke="#2563EB"
+                    stroke={chartColors.blueStroke}
                     strokeWidth={2.5}
-                    dot={{ fill: '#2563EB', r: 4 }}
+                    dot={{ fill: chartColors.blueStroke, r: 4 }}
                     activeDot={{ r: 6 }}
                   />
                 </LineChart>
